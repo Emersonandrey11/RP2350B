@@ -1,0 +1,59 @@
+;
+; Full-duplex I2S master for the Digilent Pmod I2S2 (CS4344 DAC + CS5343 ADC).
+;
+; Two state machines run from the same system clock with integer dividers, so
+; MCLK, SCLK (BCLK) and LRCK stay locked together:
+;
+;   i2s_mclk   : MCLK square wave on two pins (D/A MCLK, A/D MCLK)
+;   i2s_duplex : SCLK + LRCK for both converters, data out to the DAC and data
+;                in from the ADC, 2 x 32-bit slots per frame (64 x Fs SCLK)
+;
+
+; ---------------------------------------------------------------------------
+; MCLK: 2 PIO cycles per period -> MCLK = PIO clock / 2 (50 % duty cycle).
+; SET pins: base = D/A MCLK, base + 1 = A/D MCLK.
+; ---------------------------------------------------------------------------
+.program i2s_mclk
+.wrap_target
+    set pins, 0b11
+    set pins, 0b00
+.wrap
+
+; ---------------------------------------------------------------------------
+; I2S duplex: 4 PIO cycles per bit (SCLK low 2 cycles, high 2 cycles).
+;
+; Side-set pins (4, consecutive):
+;   base + 0 = D/A SCLK, base + 1 = D/A LRCK, base + 2 = A/D SCLK, base + 3 = A/D LRCK
+;   so side 0b0000 = SCLK 0 / LRCK 0, 0b0101 = SCLK 1 / LRCK 0,
+;      side 0b1010 = SCLK 0 / LRCK 1, 0b1111 = SCLK 1 / LRCK 1
+; OUT pin: D/A SDIN.  IN pin: A/D SDOUT.
+;
+; Standard I2S timing: data changes on the SCLK falling edge and is sampled on
+; the rising edge; LRCK changes one SCLK before the MSB of the next word, so
+; the LSB of each word goes out with the LRCK of the following channel.
+; LRCK low = left channel.
+;
+; Autopull / autopush at 32 bits, shifting left (MSB first). Each 32-bit word
+; holds one 24-bit sample, left-justified (bits 31..8).
+; X must be 30 when the state machine starts at entry_point (see the driver).
+; ---------------------------------------------------------------------------
+.program i2s_duplex
+.side_set 4
+
+public entry_point:
+.wrap_target
+left_bit:                                   ; left word, bits 31..1
+    out pins, 1         side 0b0000 [1]
+    in pins, 1          side 0b0101
+    jmp x-- left_bit    side 0b0101
+    out pins, 1         side 0b1010 [1]     ; left LSB, LRCK -> right
+    in pins, 1          side 0b1111
+    set x, 30           side 0b1111
+right_bit:                                  ; right word, bits 31..1
+    out pins, 1         side 0b1010 [1]
+    in pins, 1          side 0b1111
+    jmp x-- right_bit   side 0b1111
+    out pins, 1         side 0b0000 [1]     ; right LSB, LRCK -> left
+    in pins, 1          side 0b0101
+    set x, 30           side 0b0101
+.wrap

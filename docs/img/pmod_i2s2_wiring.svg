@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1200" height="820" fill="#f7f7f5"/>
+<text x="40" y="50" font-size="26" font-weight="700" fill="#1a1a1a">WeAct RP2350B Core Board  ↔  Digilent Pmod I2S2</text>
+<text x="40" y="78" font-size="15" fill="#555">12 female-female jumper wires, keep them under ~15 cm. Set jumper JP1 on the Pmod I2S2 to SLV.</text>
+<rect x="30" y="100" width="290" height="568" rx="14" fill="#1d1d1f"/>
+<text x="175" y="126" font-size="14" font-weight="700" fill="#f2c14e" text-anchor="middle">RP2350B  (left header)</text>
+<text x="50" y="157" font-size="16" font-weight="700" fill="#fff">GP26</text>
+<text x="125" y="157" font-size="13" fill="#bbb">MCLK (D/A)</text>
+<circle cx="290" cy="152" r="9" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/><circle cx="290" cy="152" r="3.5" fill="#1d1d1f"/>
+<text x="50" y="201" font-size="16" font-weight="700" fill="#fff">GP27</text>
+<text x="125" y="201" font-size="13" fill="#bbb">MCLK (A/D)</text>
+<circle cx="290" cy="196" r="9" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/><circle cx="290" cy="196" r="3.5" fill="#1d1d1f"/>
+<text x="50" y="245" font-size="16" font-weight="700" fill="#fff">GP28</text>
+<text x="125" y="245" font-size="13" fill="#bbb">SCLK (D/A)</text>
+<circle cx="290" cy="240" r="9" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/><circle cx="290" cy="240" r="3.5" fill="#1d1d1f"/>
+<text x="50" y="289" font-size="16" font-weight="700" fill="#fff">GP29</text>
+<text x="125" y="289" font-size="13" fill="#bbb">LRCK (D/A)</text>
+<circle cx="290" cy="284" r="9" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/><circle cx="290" cy="284" r="3.5" fill="#1d1d1f"/>
+<text x="50" y="333" font-size="16" font-weight="700" fill="#fff">GP30</text>
+<text x="125" y="333" font-size="13" fill="#bbb">SCLK (A/D)</text>
+<circle cx="290" cy="328" r="9" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/><circle cx="290" cy="328" r="3.5" fill="#1d1d1f"/>
+<text x="50" y="377" font-size="16" font-weight="700" fill="#fff">GP31</text>
+<text x="125" y="377" font-size="13" fill="#bbb">LRCK (A/D)</text>
+<circle cx="290" cy="372" r="9" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/><circle cx="290" cy="372" r="3.5" fill="#1d1d1f"/>
+<text x="50" y="421" font-size="16" font-weight="700" fill="#fff">GP32</text>
+<text x="125" y="421" font-size="13" fill="#bbb">DATA → DAC</text>
+<circle cx="290" cy="416" r="9" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/><circle cx="290" cy="416" r="3.5" fill="#1d1d1f"/>
+<text x="50" y="465" font-size="16" font-weight="700" fill="#fff">GP33</text>
+<text x="125" y="465" font-size="13" fill="#bbb">DATA ← ADC</text>
+<circle cx="290" cy="460" r="9" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/><circle cx="290" cy="460" r="3.5" fill="#1d1d1f"/>
+<text x="50" y="509" font-size="16" font-weight="700" fill="#fff">3V3</text>
+<circle cx="290" cy="504" r="9" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/><circle cx="290" cy="504" r="3.5" fill="#1d1d1f"/>
+<text x="50" y="553" font-size="16" font-weight="700" fill="#fff">3V3</text>
+<circle cx="290" cy="548" r="9" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/><circle cx="290" cy="548" r="3.5" fill="#1d1d1f"/>
+<text x="50" y="597" font-size="16" font-weight="700" fill="#fff">GND</text>
+<circle cx="290" cy="592" r="9" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/><circle cx="290" cy="592" r="3.5" fill="#1d1d1f"/>
+<text x="50" y="641" font-size="16" font-weight="700" fill="#fff">GND</text>
+<circle cx="290" cy="636" r="9" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/><circle cx="290" cy="636" r="3.5" fill="#1d1d1f"/>
+<rect x="790" y="106" width="330" height="296" rx="12" fill="#2b2b2e"/>
+<text x="810" y="130" font-size="14" font-weight="700" fill="#fff">Pmod I2S2  J1 top row</text>
+<text x="1110" y="130" font-size="12" fill="#bbb" text-anchor="end">line out · CS4344 DAC</text>
+<rect x="811" y="149" width="18" height="18" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/>
+<text x="842" y="163" font-size="14" font-weight="700" fill="#fff">1</text>
+<text x="872" y="163" font-size="15" fill="#fff">D/A MCLK</text>
+<rect x="980" y="152" width="12" height="12" rx="2" fill="#8e44ad"/>
+<rect x="811" y="189" width="18" height="18" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/>
+<text x="842" y="203" font-size="14" font-weight="700" fill="#fff">2</text>
+<text x="872" y="203" font-size="15" fill="#fff">D/A LRCK</text>
+<rect x="980" y="192" width="12" height="12" rx="2" fill="#2271b3"/>
+<rect x="811" y="229" width="18" height="18" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/>
+<text x="842" y="243" font-size="14" font-weight="700" fill="#fff">3</text>
+<text x="872" y="243" font-size="15" fill="#fff">D/A SCLK</text>
+<rect x="980" y="232" width="12" height="12" rx="2" fill="#e08a00"/>
+<rect x="811" y="269" width="18" height="18" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/>
+<text x="842" y="283" font-size="14" font-weight="700" fill="#fff">4</text>
+<text x="872" y="283" font-size="15" fill="#fff">D/A SDIN</text>
+<rect x="980" y="272" width="12" height="12" rx="2" fill="#1e9e5a"/>
+<rect x="811" y="309" width="18" height="18" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/>
+<text x="842" y="323" font-size="14" font-weight="700" fill="#fff">5</text>
+<text x="872" y="323" font-size="15" fill="#fff">GND</text>
+<rect x="980" y="312" width="12" height="12" rx="2" fill="#333333"/>
+<rect x="811" y="349" width="18" height="18" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/>
+<text x="842" y="363" font-size="14" font-weight="700" fill="#fff">6</text>
+<text x="872" y="363" font-size="15" fill="#fff">VCC 3V3</text>
+<rect x="980" y="352" width="12" height="12" rx="2" fill="#d62f2f"/>
+<circle cx="1065" cy="258" r="24" fill="#111" stroke="#666" stroke-width="3"/><circle cx="1065" cy="258" r="8" fill="#555"/>
+<text x="1065" y="302" font-size="12" fill="#ddd" text-anchor="middle">LINE OUT</text>
+<rect x="790" y="426" width="330" height="296" rx="12" fill="#2b2b2e"/>
+<text x="810" y="450" font-size="14" font-weight="700" fill="#fff">Pmod I2S2  J1 bottom row</text>
+<text x="1110" y="450" font-size="12" fill="#bbb" text-anchor="end">line in · CS5343 ADC</text>
+<rect x="811" y="469" width="18" height="18" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/>
+<text x="842" y="483" font-size="14" font-weight="700" fill="#fff">7</text>
+<text x="872" y="483" font-size="15" fill="#fff">A/D MCLK</text>
+<rect x="980" y="472" width="12" height="12" rx="2" fill="#8e44ad"/>
+<rect x="811" y="509" width="18" height="18" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/>
+<text x="842" y="523" font-size="14" font-weight="700" fill="#fff">8</text>
+<text x="872" y="523" font-size="15" fill="#fff">A/D LRCK</text>
+<rect x="980" y="512" width="12" height="12" rx="2" fill="#2271b3"/>
+<rect x="811" y="549" width="18" height="18" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/>
+<text x="842" y="563" font-size="14" font-weight="700" fill="#fff">9</text>
+<text x="872" y="563" font-size="15" fill="#fff">A/D SCLK</text>
+<rect x="980" y="552" width="12" height="12" rx="2" fill="#e08a00"/>
+<rect x="811" y="589" width="18" height="18" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/>
+<text x="842" y="603" font-size="14" font-weight="700" fill="#fff">10</text>
+<text x="872" y="603" font-size="15" fill="#fff">A/D SDOUT</text>
+<rect x="980" y="592" width="12" height="12" rx="2" fill="#0fa3b1"/>
+<rect x="811" y="629" width="18" height="18" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/>
+<text x="842" y="643" font-size="14" font-weight="700" fill="#fff">11</text>
+<text x="872" y="643" font-size="15" fill="#fff">GND</text>
+<rect x="980" y="632" width="12" height="12" rx="2" fill="#333333"/>
+<rect x="811" y="669" width="18" height="18" fill="#d9b44a" stroke="#8a6d1d" stroke-width="2"/>
+<text x="842" y="683" font-size="14" font-weight="700" fill="#fff">12</text>
+<text x="872" y="683" font-size="15" fill="#fff">VCC 3V3</text>
+<rect x="980" y="672" width="12" height="12" rx="2" fill="#d62f2f"/>
+<circle cx="1065" cy="578" r="24" fill="#111" stroke="#666" stroke-width="3"/><circle cx="1065" cy="578" r="8" fill="#555"/>
+<text x="1065" y="622" font-size="12" fill="#ddd" text-anchor="middle">LINE IN</text>
+<path d="M290,152 C550,152 560,158 811,158" fill="none" stroke="#f7f7f5" stroke-width="7"/>
+<path d="M290,152 C550,152 560,158 811,158" fill="none" stroke="#8e44ad" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M290,196 C550,196 560,478 811,478" fill="none" stroke="#f7f7f5" stroke-width="7"/>
+<path d="M290,196 C550,196 560,478 811,478" fill="none" stroke="#8e44ad" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M290,240 C550,240 560,238 811,238" fill="none" stroke="#f7f7f5" stroke-width="7"/>
+<path d="M290,240 C550,240 560,238 811,238" fill="none" stroke="#e08a00" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M290,284 C550,284 560,198 811,198" fill="none" stroke="#f7f7f5" stroke-width="7"/>
+<path d="M290,284 C550,284 560,198 811,198" fill="none" stroke="#2271b3" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M290,328 C550,328 560,558 811,558" fill="none" stroke="#f7f7f5" stroke-width="7"/>
+<path d="M290,328 C550,328 560,558 811,558" fill="none" stroke="#e08a00" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M290,372 C550,372 560,518 811,518" fill="none" stroke="#f7f7f5" stroke-width="7"/>
+<path d="M290,372 C550,372 560,518 811,518" fill="none" stroke="#2271b3" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M290,416 C550,416 560,278 811,278" fill="none" stroke="#f7f7f5" stroke-width="7"/>
+<path d="M290,416 C550,416 560,278 811,278" fill="none" stroke="#1e9e5a" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M290,460 C550,460 560,598 811,598" fill="none" stroke="#f7f7f5" stroke-width="7"/>
+<path d="M290,460 C550,460 560,598 811,598" fill="none" stroke="#0fa3b1" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M290,504 C550,504 560,358 811,358" fill="none" stroke="#f7f7f5" stroke-width="7"/>
+<path d="M290,504 C550,504 560,358 811,358" fill="none" stroke="#d62f2f" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M290,548 C550,548 560,678 811,678" fill="none" stroke="#f7f7f5" stroke-width="7"/>
+<path d="M290,548 C550,548 560,678 811,678" fill="none" stroke="#d62f2f" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M290,592 C550,592 560,318 811,318" fill="none" stroke="#f7f7f5" stroke-width="7"/>
+<path d="M290,592 C550,592 560,318 811,318" fill="none" stroke="#333333" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M290,636 C550,636 560,638 811,638" fill="none" stroke="#f7f7f5" stroke-width="7"/>
+<path d="M290,636 C550,636 560,638 811,638" fill="none" stroke="#333333" stroke-width="3.5" stroke-linecap="round"/>
+<rect x="40" y="751" width="26" height="6" rx="3" fill="#8e44ad"/>
+<text x="74" y="759" font-size="14" fill="#333">MCLK 12.5 MHz</text>
+<rect x="204" y="751" width="26" height="6" rx="3" fill="#e08a00"/>
+<text x="238" y="759" font-size="14" fill="#333">SCLK 3.125 MHz</text>
+<rect x="376" y="751" width="26" height="6" rx="3" fill="#2271b3"/>
+<text x="410" y="759" font-size="14" fill="#333">LRCK 48.8 kHz</text>
+<rect x="540" y="751" width="26" height="6" rx="3" fill="#1e9e5a"/>
+<text x="574" y="759" font-size="14" fill="#333">Data to DAC</text>
+<rect x="688" y="751" width="26" height="6" rx="3" fill="#0fa3b1"/>
+<text x="722" y="759" font-size="14" fill="#333">Data from ADC</text>
+<rect x="852" y="751" width="26" height="6" rx="3" fill="#d62f2f"/>
+<text x="886" y="759" font-size="14" fill="#333">3V3</text>
+<rect x="936" y="751" width="26" height="6" rx="3" fill="#333333"/>
+<text x="970" y="759" font-size="14" fill="#333">GND</text>
+<text x="40" y="798" font-size="13" fill="#666">Pin numbers are the Pmod J1 numbers printed in the Digilent reference manual (1-6 top row, 7-12 bottom row). GP numbers are RP2350B GPIOs as printed on the WeAct board.</text>
+</svg>
