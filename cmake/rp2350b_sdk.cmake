@@ -21,7 +21,9 @@ if (NOT DEFINED PICO_SDK_FETCH_FROM_GIT_TAG)
     set(PICO_SDK_FETCH_FROM_GIT_TAG 2.3.1)
 endif()
 
-# Call after pico_sdk_init() to add the board support library (target: bsp).
+# Call after pico_sdk_init() to add the board support library (target: bsp)
+# and the module drivers (targets: pmod_i2s2, ...).
 macro(rp2350b_sdk_init)
     add_subdirectory("${RP2350B_SDK_ROOT}/bsp" "${CMAKE_BINARY_DIR}/rp2350b_bsp")
+    add_subdirectory("${RP2350B_SDK_ROOT}/drivers" "${CMAKE_BINARY_DIR}/rp2350b_drivers")
 endmacro()
