@@ -66,8 +66,8 @@ Format: Philips I2S, 24-bit samples in 32-bit slots, LRCK low = left.
     `TRIGGER_SELF` mode over 2-block ring buffers. Your callback runs in the
     DMA interrupt once per block of 32 frames (about 0.66 ms).
 - Example: `examples/audio_passthrough`
-  - Copies LINE IN to LINE OUT, about 1.4 ms latency, with +24 dB of gain
-    (clipped, never wrapped) and the left input on both outputs
+  - Copies LINE IN to LINE OUT, about 1.4 ms latency, with +30 dB of gain
+    followed by a peak limiter (no clipping) and the left input on both outputs
     (`PASSTHROUGH_GAIN_DB`, `MONO_FROM_LEFT` in `main.c`). The line out has no
     amplifier of its own, so a quiet source needs the gain.
   - Type `+` or `-` in the USB serial terminal to change the gain in 3 dB steps.
@@ -76,8 +76,8 @@ Format: Philips I2S, 24-bit samples in 32-bit slots, LRCK low = left.
   - The LED is on while there is signal above -50 dBFS (or in test tone) and
     blinks while muted.
   - USB serial prints input peak levels twice a second, for example
-    `Fs 48828.1 Hz  blocks 1490  in L -26.0 dBFS  R -70.1 dBFS  gain +24 dB  [passthrough]`
-    (`CLIP` when input peak + gain passes full scale), and every 5 s a
+    `Fs 48828.1 Hz  blocks 1490  in L -26.0 dBFS  R -70.1 dBFS  gain +30 dB  limiter  -2.1 dB  [passthrough]`
+    (limiter = how far it pulled the gain down to avoid clipping), and every 5 s a
     `pins:` line with how often each Pmod pin toggled (0 = pin not driven).
   - Flash without BOOT: `stty -F /dev/ttyACM0 1200` reboots the board into the
     UF2 drive (on Ubuntu it mounts at `/run/media/$USER/RP2350`).

@@ -5,8 +5,10 @@
  *
  *   - Stereo audio from the green LINE IN jack is copied to the green
  *     LINE OUT jack, 24 bit, ~48.8 kHz, about 1.4 ms of latency.
- *   - Passthrough applies PASSTHROUGH_GAIN_DB of gain (with clipping); type '+'
- *     or '-' in the USB serial terminal to change it in 3 dB steps. With
+ *   - Passthrough applies PASSTHROUGH_GAIN_DB of gain followed by a peak
+ *     limiter (no clipping); type '+' or '-' in the USB serial terminal to
+ *     change it in 3 dB steps. The serial line shows how far the limiter
+ *     pulled the gain down ("limiter -4.5 dB"). With
  *     MONO_FROM_LEFT, sends the left input to both outputs.
  *   - KEY (GPIO23) cycles the mode: passthrough -> test tone -> mute.
  *     Test tone = 1 kHz sine at -12 dBFS on both LINE OUT channels, to check
@@ -36,13 +38,17 @@
 
 /* Passthrough gain in dB (line out has no amplifier of its own). Samples that
  * would go past full scale are clipped instead of wrapping around. */
-#define PASSTHROUGH_GAIN_DB    24.0f   /* start value; '+' / '-' on USB serial change it */
+#define PASSTHROUGH_GAIN_DB    30.0f   /* start value; '+' / '-' on USB serial change it */
 #define GAIN_STEP_DB           3.0f
 #define GAIN_MAX_DB            42.0f
 #define GAIN_MIN_DB            (-12.0f)
 /* 1: the LEFT input goes to both outputs (for a mono source or mono cable,
  *    where the right input is silent). 0: normal stereo. */
 #define MONO_FROM_LEFT         1
+/* Limiter: when gain would push peaks past LIMIT_DBFS, the gain is pulled
+ * down for that block (no clipping), then recovers with LIMIT_RELEASE_MS. */
+#define LIMIT_DBFS             (-1.0f)
+#define LIMIT_RELEASE_MS       300.0f
 
 typedef enum { MODE_PASSTHROUGH, MODE_TONE, MODE_MUTE, MODE_COUNT } mode_t_;
 static const char *const mode_names[MODE_COUNT] = {"passthrough", "test tone 1 kHz", "muted"};
@@ -63,13 +69,54 @@ static void set_gain_db(float db)
 static int32_t sine_table[1u << SINE_TABLE_BITS];
 static uint32_t tone_phase, tone_step;
 
+static float limiter_gain = 1.0f;     /* 1 = not limiting */
+static float limiter_release;          /* per-block recovery factor, set in main() */
+static volatile float limiter_min;     /* lowest limiter gain since the last report */
+
+/* Gain + limiter for one block of passthrough audio. */
+static void passthrough_block(const int32_t *in, int32_t *out, size_t frames)
+{
+    const float full_scale = 2147483648.0f;
+    const float limit = full_scale * powf(10.0f, LIMIT_DBFS / 20.0f);
+    float g = (float)gain_q12 / 4096.0f;
+
+    /* Block peak after gain decides the limiter gain for this whole block,
+     * so no sample in it can pass the limit (the block is the look-ahead). */
+    int32_t pk = 0;
+    for (size_t i = 0; i < frames * 2; i++) {
+        int32_t src = (MONO_FROM_LEFT ? in[i & ~(size_t)1] : in[i]) & ~0xff;
+        int32_t mag = (src < 0) ? ((src == INT32_MIN) ? INT32_MAX : -src) : src;
+        if (mag > pk) pk = mag;
+    }
+    float needed = ((float)pk * g > limit) ? limit / ((float)pk * g) : 1.0f;
+    float start = limiter_gain;
+    float end = start + (1.0f - start) * limiter_release;  /* recover slowly */
+    if (needed < end) {
+        start = end = needed;                              /* attack at once */
+    }
+    limiter_gain = end;
+    if (end < limiter_min) limiter_min = end;
+
+    float step = (end - start) / (float)frames;
+    float lg = start;
+    for (size_t i = 0; i < frames * 2; i += 2) {
+        lg += step;
+        for (size_t ch = 0; ch < 2; ch++) {
+            int32_t src = (MONO_FROM_LEFT ? in[i] : in[i + ch]) & ~0xff;
+            float v = (float)src * g * lg;
+            if (v > 2147483392.0f) v = 2147483392.0f;
+            if (v < -2147483648.0f) v = -2147483648.0f;
+            out[i + ch] = (int32_t)v & ~0xff;
+        }
+    }
+}
+
 /* Runs in the DMA interrupt once per block (32 frames, ~0.66 ms). */
 static void process(const int32_t *in, int32_t *out, size_t frames, void *user)
 {
     (void)user;
     uint32_t pk[2] = {peak[0], peak[1]};
     mode_t_ m = mode;
-    int32_t g = gain_q12;
 
     for (size_t i = 0; i < frames * 2; i++) {
         int32_t s = in[i] & ~0xff;  /* keep the 24 audio bits */
@@ -80,14 +127,8 @@ static void process(const int32_t *in, int32_t *out, size_t frames, void *user)
         }
 
         switch (m) {
-        case MODE_PASSTHROUGH: {
-            int32_t src = (MONO_FROM_LEFT ? in[i & ~(size_t)1] : in[i]) & ~0xff;
-            int64_t v = ((int64_t)src * g) >> 12;
-            if (v > INT32_MAX) v = INT32_MAX;
-            if (v < INT32_MIN) v = INT32_MIN;
-            out[i] = (int32_t)v & ~0xff;
-            break;
-        }
+        case MODE_PASSTHROUGH:
+            break;  /* whole block done below */
         case MODE_TONE:
             out[i] = sine_table[tone_phase >> (32 - SINE_TABLE_BITS)];
             if (i & 1) {
@@ -98,6 +139,10 @@ static void process(const int32_t *in, int32_t *out, size_t frames, void *user)
             out[i] = 0;
             break;
         }
+    }
+
+    if (m == MODE_PASSTHROUGH) {
+        passthrough_block(in, out, frames);
     }
 
     peak[0] = pk[0];
@@ -167,6 +212,11 @@ int main(void)
         sine_table[i] = (int32_t)(x * TONE_AMPLITUDE * 2147483647.0f) & ~0xff;
     }
     set_gain_db(PASSTHROUGH_GAIN_DB);
+    {
+        float block_ms = 1000.0f * PMOD_I2S2_BLOCK_FRAMES / pmod_i2s2_get_sample_rate();
+        limiter_release = 1.0f - expf(-block_ms / LIMIT_RELEASE_MS);
+        limiter_min = 1.0f;
+    }
     tone_step = (uint32_t)(TONE_HZ / pmod_i2s2_get_sample_rate() * 4294967296.0f);
 
     pmod_i2s2_start();
@@ -202,11 +252,12 @@ int main(void)
             peak[1] = 0;
             float dbl = to_dbfs(pl), dbr = to_dbfs(pr);
 
-            printf("Fs %.1f Hz  blocks %lu  in L %6.1f dBFS  R %6.1f dBFS  gain %+.0f dB%s  [%s]\n",
+            float lim_db = 20.0f * log10f(limiter_min);
+            limiter_min = 1.0f;
+            printf("Fs %.1f Hz  blocks %lu  in L %6.1f dBFS  R %6.1f dBFS  gain %+.0f dB  limiter %5.1f dB  [%s]\n",
                    (double)pmod_i2s2_get_sample_rate(),
                    (unsigned long)pmod_i2s2_get_block_count(),
-                   (double)dbl, (double)dbr, (double)gain_db,
-                   (mode == MODE_PASSTHROUGH && dbl + gain_db > 0.0f) ? " CLIP" : "",
+                   (double)dbl, (double)dbr, (double)gain_db, (double)lim_db,
                    mode_names[mode]);
 
             if (mode == MODE_PASSTHROUGH) {

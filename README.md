@@ -61,7 +61,7 @@ With `picotool`: `picotool load -x build/examples/blink/blink.uf2 -f`.
 | Example | What it does |
 |---------|--------------|
 | `blink` | Blue LED toggles every 500 ms, 100 ms while KEY is held; prints the state over USB serial |
-| `audio_passthrough` | Pmod I2S2 line in to line out (24 bit, 48.8 kHz, ~1.4 ms, +24 dB adjustable over serial); KEY cycles passthrough / test tone / mute; levels over USB serial. Wiring: [docs/PMOD_I2S2.md](docs/PMOD_I2S2.md) |
+| `audio_passthrough` | Pmod I2S2 line in to line out (24 bit, 48.8 kHz, ~1.4 ms, +30 dB with limiter, adjustable over serial); KEY cycles passthrough / test tone / mute; levels over USB serial. Wiring: [docs/PMOD_I2S2.md](docs/PMOD_I2S2.md) |
 
 ## Using the SDK in your own project
 
