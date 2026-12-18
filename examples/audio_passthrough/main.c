@@ -5,6 +5,8 @@
  *
  *   - Stereo audio from the green LINE IN jack is copied to the green
  *     LINE OUT jack, 24 bit, ~48.8 kHz, about 1.4 ms of latency.
+ *   - Passthrough applies PASSTHROUGH_GAIN_DB of gain (with clipping) and, with
+ *     MONO_FROM_LEFT, sends the left input to both outputs.
  *   - KEY (GPIO23) cycles the mode: passthrough -> test tone -> mute.
  *     Test tone = 1 kHz sine at -12 dBFS on both LINE OUT channels, to check
  *     the output side on its own.
@@ -31,12 +33,20 @@
 #define TONE_AMPLITUDE         0.25f      /* -12 dBFS */
 #define SINE_TABLE_BITS        10
 
+/* Passthrough gain in dB (line out has no amplifier of its own). Samples that
+ * would go past full scale are clipped instead of wrapping around. */
+#define PASSTHROUGH_GAIN_DB    12.0f
+/* 1: the LEFT input goes to both outputs (for a mono source or mono cable,
+ *    where the right input is silent). 0: normal stereo. */
+#define MONO_FROM_LEFT         1
+
 typedef enum { MODE_PASSTHROUGH, MODE_TONE, MODE_MUTE, MODE_COUNT } mode_t_;
 static const char *const mode_names[MODE_COUNT] = {"passthrough", "test tone 1 kHz", "muted"};
 
 static volatile mode_t_ mode = MODE_PASSTHROUGH;
 static volatile uint32_t peak[2];  /* |sample| maximum since the last report, per channel */
 
+static int32_t gain_q12;  /* linear gain, 4096 = 0 dB */
 static int32_t sine_table[1u << SINE_TABLE_BITS];
 static uint32_t tone_phase, tone_step;
 
@@ -56,9 +66,14 @@ static void process(const int32_t *in, int32_t *out, size_t frames, void *user)
         }
 
         switch (m) {
-        case MODE_PASSTHROUGH:
-            out[i] = s;
+        case MODE_PASSTHROUGH: {
+            int32_t src = (MONO_FROM_LEFT ? in[i & ~(size_t)1] : in[i]) & ~0xff;
+            int64_t v = ((int64_t)src * gain_q12) >> 12;
+            if (v > INT32_MAX) v = INT32_MAX;
+            if (v < INT32_MIN) v = INT32_MIN;
+            out[i] = (int32_t)v & ~0xff;
             break;
+        }
         case MODE_TONE:
             out[i] = sine_table[tone_phase >> (32 - SINE_TABLE_BITS)];
             if (i & 1) {
@@ -137,6 +152,7 @@ int main(void)
         float x = sinf(6.28318531f * (float)i / (float)count_of(sine_table));
         sine_table[i] = (int32_t)(x * TONE_AMPLITUDE * 2147483647.0f) & ~0xff;
     }
+    gain_q12 = (int32_t)(powf(10.0f, PASSTHROUGH_GAIN_DB / 20.0f) * 4096.0f + 0.5f);
     tone_step = (uint32_t)(TONE_HZ / pmod_i2s2_get_sample_rate() * 4294967296.0f);
 
     pmod_i2s2_start();
