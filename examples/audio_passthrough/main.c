@@ -5,10 +5,13 @@
  *
  *   - Stereo audio from the green LINE IN jack is copied to the green
  *     LINE OUT jack, 24 bit, ~48.8 kHz, about 1.4 ms of latency.
- *   - KEY (GPIO23) toggles mute.
- *   - Blue LED (GPIO25): on while a signal above -50 dBFS is present,
- *     blinking while muted.
- *   - USB serial prints the input peak level of each channel twice a second.
+ *   - KEY (GPIO23) cycles the mode: passthrough -> test tone -> mute.
+ *     Test tone = 1 kHz sine at -12 dBFS on both LINE OUT channels, to check
+ *     the output side on its own.
+ *   - Blue LED (GPIO25): on while a signal above -50 dBFS is present in
+ *     passthrough, on in test tone, blinking while muted.
+ *   - USB serial prints the input peak level of each channel twice a second,
+ *     and every 5 s how often each Pmod pin toggles (0 = pin not driven).
  *
  * Put your own DSP in process(): it gets one block of interleaved samples
  * (L, R, L, R, ...; 24-bit audio in bits 31..8) from the DMA interrupt.
@@ -23,16 +26,26 @@
 #define SIGNAL_THRESHOLD_DBFS  (-50.0f)
 #define REPORT_MS              500
 #define KEY_DEBOUNCE_MS        30
+#define PIN_REPORT_MS          5000
+#define TONE_HZ                1000.0f
+#define TONE_AMPLITUDE         0.25f      /* -12 dBFS */
+#define SINE_TABLE_BITS        10
 
-static volatile bool muted;
+typedef enum { MODE_PASSTHROUGH, MODE_TONE, MODE_MUTE, MODE_COUNT } mode_t_;
+static const char *const mode_names[MODE_COUNT] = {"passthrough", "test tone 1 kHz", "muted"};
+
+static volatile mode_t_ mode = MODE_PASSTHROUGH;
 static volatile uint32_t peak[2];  /* |sample| maximum since the last report, per channel */
+
+static int32_t sine_table[1u << SINE_TABLE_BITS];
+static uint32_t tone_phase, tone_step;
 
 /* Runs in the DMA interrupt once per block (32 frames, ~0.66 ms). */
 static void process(const int32_t *in, int32_t *out, size_t frames, void *user)
 {
     (void)user;
     uint32_t pk[2] = {peak[0], peak[1]};
-    bool mute = muted;
+    mode_t_ m = mode;
 
     for (size_t i = 0; i < frames * 2; i++) {
         int32_t s = in[i] & ~0xff;  /* keep the 24 audio bits */
@@ -42,7 +55,20 @@ static void process(const int32_t *in, int32_t *out, size_t frames, void *user)
             pk[i & 1] = mag;
         }
 
-        out[i] = mute ? 0 : s;
+        switch (m) {
+        case MODE_PASSTHROUGH:
+            out[i] = s;
+            break;
+        case MODE_TONE:
+            out[i] = sine_table[tone_phase >> (32 - SINE_TABLE_BITS)];
+            if (i & 1) {
+                tone_phase += tone_step;  /* same sample on L and R */
+            }
+            break;
+        default:
+            out[i] = 0;
+            break;
+        }
     }
 
     peak[0] = pk[0];
@@ -55,6 +81,40 @@ static float to_dbfs(uint32_t mag)
         return -144.0f;
     }
     return 20.0f * log10f((float)mag / 2147483648.0f);
+}
+
+/*
+ * Self-test: sample the eight Pmod pins with the CPU for a few ms and count
+ * level changes. A pin the PIO really drives toggles thousands of times;
+ * 0 means the pin is stuck (not driven, or shorted).
+ */
+static void report_pin_activity(const pmod_i2s2_config_t *cfg)
+{
+    static const char *const names[8] = {"DA_MCLK", "AD_MCLK", "DA_SCLK", "DA_LRCK",
+                                          "AD_SCLK", "AD_LRCK", "DA_SDIN", "AD_SDOUT"};
+    const uint pins[8] = {cfg->mclk_base_pin, cfg->mclk_base_pin + 1,
+                          cfg->clk_base_pin, cfg->clk_base_pin + 1,
+                          cfg->clk_base_pin + 2, cfg->clk_base_pin + 3,
+                          cfg->dout_pin, cfg->din_pin};
+    uint32_t toggles[8] = {0};
+    uint64_t prev = gpio_get_all64();
+
+    for (uint32_t n = 0; n < 200000; n++) {
+        uint64_t now = gpio_get_all64();
+        uint64_t diff = now ^ prev;
+        prev = now;
+        if (diff) {
+            for (uint i = 0; i < 8; i++) {
+                toggles[i] += (uint32_t)((diff >> pins[i]) & 1u);
+            }
+        }
+    }
+
+    printf("pins:");
+    for (uint i = 0; i < 8; i++) {
+        printf(" GP%u %s=%lu", pins[i], names[i], (unsigned long)toggles[i]);
+    }
+    printf("\n");
 }
 
 int main(void)
@@ -73,18 +133,28 @@ int main(void)
             sleep_ms(100);
         }
     }
+    for (uint i = 0; i < count_of(sine_table); i++) {
+        float x = sinf(6.28318531f * (float)i / (float)count_of(sine_table));
+        sine_table[i] = (int32_t)(x * TONE_AMPLITUDE * 2147483647.0f) & ~0xff;
+    }
+    tone_step = (uint32_t)(TONE_HZ / pmod_i2s2_get_sample_rate() * 4294967296.0f);
+
     pmod_i2s2_start();
 
     bool key_was_down = false;
     absolute_time_t next_report = make_timeout_time_ms(REPORT_MS);
+    absolute_time_t next_pin_report = make_timeout_time_ms(1000);
     uint32_t blink = 0;
 
     while (true) {
         /* KEY toggles mute on press (simple debounce by polling period). */
         bool key_down = bsp_key_pressed();
         if (key_down && !key_was_down) {
-            muted = !muted;
-            printf("%s\n", muted ? "muted" : "unmuted");
+            mode = (mode_t_)((mode + 1) % MODE_COUNT);
+            printf("mode: %s\n", mode_names[mode]);
+            if (mode == MODE_TONE) {
+                bsp_led_set(true);
+            }
         }
         key_was_down = key_down;
 
@@ -96,17 +166,22 @@ int main(void)
             peak[1] = 0;
             float dbl = to_dbfs(pl), dbr = to_dbfs(pr);
 
-            printf("Fs %.1f Hz  blocks %lu  in L %6.1f dBFS  R %6.1f dBFS%s\n",
+            printf("Fs %.1f Hz  blocks %lu  in L %6.1f dBFS  R %6.1f dBFS  [%s]\n",
                    (double)pmod_i2s2_get_sample_rate(),
                    (unsigned long)pmod_i2s2_get_block_count(),
-                   (double)dbl, (double)dbr, muted ? "  [muted]" : "");
+                   (double)dbl, (double)dbr, mode_names[mode]);
 
-            if (!muted) {
+            if (mode == MODE_PASSTHROUGH) {
                 bsp_led_set(dbl > SIGNAL_THRESHOLD_DBFS || dbr > SIGNAL_THRESHOLD_DBFS);
             }
         }
 
-        if (muted && (++blink % (250 / KEY_DEBOUNCE_MS)) == 0) {
+        if (time_reached(next_pin_report)) {
+            next_pin_report = make_timeout_time_ms(PIN_REPORT_MS);
+            report_pin_activity(&cfg);
+        }
+
+        if (mode == MODE_MUTE && (++blink % (250 / KEY_DEBOUNCE_MS)) == 0) {
             bsp_led_toggle();
         }
 
