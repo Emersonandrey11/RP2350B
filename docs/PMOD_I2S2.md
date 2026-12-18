@@ -66,11 +66,22 @@ Format: Philips I2S, 24-bit samples in 32-bit slots, LRCK low = left.
     `TRIGGER_SELF` mode over 2-block ring buffers. Your callback runs in the
     DMA interrupt once per block of 32 frames (about 0.66 ms).
 - Example: `examples/audio_passthrough`
-  - Copies LINE IN to LINE OUT, about 1.4 ms latency.
-  - KEY toggles mute. The LED is on while there is signal above -50 dBFS and
+  - Copies LINE IN to LINE OUT, about 1.4 ms latency, with +24 dB of gain
+    (clipped, never wrapped) and the left input on both outputs
+    (`PASSTHROUGH_GAIN_DB`, `MONO_FROM_LEFT` in `main.c`). The line out has no
+    amplifier of its own, so a quiet source needs the gain.
+  - Type `+` or `-` in the USB serial terminal to change the gain in 3 dB steps.
+  - KEY cycles passthrough -> 1 kHz test tone (-12 dBFS, both channels) -> mute.
+    The test tone checks the output side on its own.
+  - The LED is on while there is signal above -50 dBFS (or in test tone) and
     blinks while muted.
-  - Prints input peak levels over USB serial twice a second, for example
-    `Fs 48828.1 Hz  blocks 1490  in L  -12.3 dBFS  R  -12.5 dBFS`.
+  - USB serial prints input peak levels twice a second, for example
+    `Fs 48828.1 Hz  blocks 1490  in L -26.0 dBFS  R -70.1 dBFS  gain +24 dB  [passthrough]`
+    (`CLIP` when input peak + gain passes full scale), and every 5 s a
+    `pins:` line with how often each Pmod pin toggled (0 = pin not driven).
+  - Flash without BOOT: `stty -F /dev/ttyACM0 1200` reboots the board into the
+    UF2 drive (on Ubuntu it mounts at `/run/media/$USER/RP2350`).
+  - A prebuilt `firmware/audio_passthrough.uf2` is kept in the repo.
 
 The pins are set by `PMOD_I2S2_*_PIN` in `pmod_i2s2.h` or at run time through
 `pmod_i2s2_config_t`. Rules: the two MCLK pins are consecutive, the four
@@ -84,5 +95,6 @@ A/D LRCK, and all eight pins must fit in GPIO 0 to 31 or GPIO 16 to 47
 |---------|-------|
 | LED blinks fast, `pmod_i2s2_init failed` | PIO0 already in use, or pins outside one 32-GPIO window |
 | Levels stay at about -144 dBFS | JP1 on SLV? A/D wires on GP27, GP30, GP31, GP33? Audio source playing? |
-| Levels move but no sound out | D/A wires (GP26, GP28, GP29, GP32) and 3V3/GND on pins 6 and 12 |
+| Levels move but no sound out | Press KEY for the test tone. Tone audible: raise the source volume or gain. No tone: check the `pins:` line, then D/A wires (GP26, GP28, GP29, GP32) and 3V3/GND on pins 6 and 5 |
+| Only the left input moves | Mono cable or source; `MONO_FROM_LEFT` sends it to both outputs |
 | Noise or crackle | Shorten the MCLK wires, add a GND wire next to them |
